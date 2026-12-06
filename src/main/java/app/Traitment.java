@@ -1,159 +1,179 @@
 package app;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 
 public class Traitment {
 
-    private Connection cnx;
     private static final String INSERT_PRODUIT =
-            "INSERT INTO produit(idproduit, description, prix) VALUES(?,?,?)";
+            "INSERT INTO produit(idproduit, productName, prix) VALUES(?,?,?)";
     private static final String SELECT_ALL_PRODUITS =
-            "SELECT * FROM produit";
+            "SELECT idproduit, productName, prix FROM produit ORDER BY idproduit";
     private static final String SELECT_PRODUIT_BY_ID =
-            "SELECT * FROM produit WHERE idproduit=?";
+            "SELECT idproduit, productName, prix FROM produit WHERE idproduit=?";
     private static final String UPDATE_PRODUIT =
-            "UPDATE produit SET description=?, prix=? WHERE idproduit=?";
+            "UPDATE produit SET productName=?, prix=? WHERE idproduit=?";
     private static final String DELETE_PRODUIT =
             "DELETE FROM produit WHERE idproduit=?";
-    public Traitment() {
-        try {
-            cnx = new Connexion().getInstance();
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-    }
+    private static final String VERROU_EXPORT =
+            "SELECT GET_LOCK('Stock_conn.produit.csv', 5)";
+
+    private final Connection cnx = new Connexion().getInstance();
+    private boolean erreurFichier;
+
     public boolean isConnected() {
         return cnx != null;
     }
 
-    public boolean createProduit(Produit p) {
-        if (cnx == null) return false;
+    public boolean aErreurFichier() {
+        return erreurFichier;
+    }
 
-        try {
-            PreparedStatement pd =
-                    cnx.prepareStatement(INSERT_PRODUIT);
-
-            pd.setInt(1, p.getIdproduit());
-            pd.setString(2, p.getDesc());
-            pd.setFloat(3, p.getPrix());
-
-            pd.executeUpdate();
-
+    public boolean synchroniserFichier() {
+        erreurFichier = false;
+        try (Connection connexion = ouvrirConnexionExport()) {
+            FichierProduits.ecrire(lireProduits(connexion));
             return true;
-
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
+        } catch (SQLException | IOException e) {
+            erreurFichier = e instanceof IOException;
+            System.err.println(e.getMessage());
             return false;
         }
     }
 
+    public boolean createProduit(Produit p) {
+        return modifierEtExporter(INSERT_PRODUIT, requete -> {
+            requete.setInt(1, p.getIdproduit());
+            requete.setString(2, p.getProductName());
+            requete.setFloat(3, p.getPrix());
+        });
+    }
 
     public ArrayList<Produit> getAllProduits() {
-
-        ArrayList<Produit> liste = new ArrayList<>();
-        if (cnx == null) return liste;
-
-        try {
-
-            PreparedStatement pd =
-                    cnx.prepareStatement(SELECT_ALL_PRODUITS);
-
-            ResultSet rs = pd.executeQuery();
-
-            while (rs.next()) {
-
-                Produit p = new Produit(
-                        rs.getInt("idproduit"),
-                        rs.getString("description"),
-                        rs.getFloat("prix")
-                );
-
-                liste.add(p);
-            }
-
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
+        if (cnx == null) {
+            return new ArrayList<>();
         }
-
-        return liste;
+        try {
+            return lireProduits(cnx);
+        } catch (SQLException e) {
+            System.err.println(e.getMessage());
+            return new ArrayList<>();
+        }
     }
-
 
     public Produit getProduitById(int id) {
-
-        Produit p = null;
-        if (cnx == null) return p;
-
-        try {
-
-            PreparedStatement pd =
-                    cnx.prepareStatement(SELECT_PRODUIT_BY_ID);
-
-            pd.setInt(1, id);
-
-            ResultSet rs = pd.executeQuery();
-
-            if (rs.next()) {
-
-                p = new Produit(
-                        rs.getInt("idproduit"),
-                        rs.getString("description"),
-                        rs.getFloat("prix")
-                );
-            }
-
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
+        if (cnx == null) {
+            return null;
         }
-
-        return p;
+        try (PreparedStatement requete = cnx.prepareStatement(SELECT_PRODUIT_BY_ID)) {
+            requete.setInt(1, id);
+            try (ResultSet resultat = requete.executeQuery()) {
+                return resultat.next() ? lireProduit(resultat) : null;
+            }
+        } catch (SQLException e) {
+            System.err.println(e.getMessage());
+            return null;
+        }
     }
-
 
     public boolean updateProduit(Produit p) {
-        if (cnx == null) return false;
+        return modifierEtExporter(UPDATE_PRODUIT, requete -> {
+            requete.setString(1, p.getProductName());
+            requete.setFloat(2, p.getPrix());
+            requete.setInt(3, p.getIdproduit());
+        });
+    }
 
-        try {
+    public boolean deleteProduit(int id) {
+        return modifierEtExporter(DELETE_PRODUIT, requete -> requete.setInt(1, id));
+    }
 
-            PreparedStatement pd =
-                    cnx.prepareStatement(UPDATE_PRODUIT);
+    private boolean modifierEtExporter(String sql, Parametres parametres) {
+        erreurFichier = false;
+        try (Connection connexion = ouvrirConnexionExport()) {
+            connexion.setAutoCommit(false);
+            boolean fichierPublie = false;
+            try {
+                try (PreparedStatement requete = connexion.prepareStatement(sql)) {
+                    parametres.appliquer(requete);
+                    if (requete.executeUpdate() == 0) {
+                        connexion.rollback();
+                        return false;
+                    }
+                }
 
-            pd.setString(1, p.getDesc());
-            pd.setFloat(2, p.getPrix());
-            pd.setInt(3, p.getIdproduit());
-
-            pd.executeUpdate();
-
-            return true;
-
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
+                FichierProduits.ecrire(lireProduits(connexion));
+                fichierPublie = true;
+                connexion.commit();
+                return true;
+            } catch (SQLException | IOException e) {
+                try {
+                    connexion.rollback();
+                    if (fichierPublie) {
+                        FichierProduits.ecrire(lireProduits(connexion));
+                    }
+                } catch (SQLException | IOException restauration) {
+                    e.addSuppressed(restauration);
+                }
+                throw e;
+            }
+        } catch (SQLException | IOException e) {
+            erreurFichier = e instanceof IOException;
+            System.err.println("Impossible de mettre à jour MySQL et produits.csv.");
+            e.printStackTrace(System.err);
             return false;
         }
     }
 
-
-    public boolean deleteProduit(int id) {
-        if (cnx == null) return false;
-
-        try {
-
-            PreparedStatement pd =
-                    cnx.prepareStatement(DELETE_PRODUIT);
-
-            pd.setInt(1, id);
-
-            pd.executeUpdate();
-
-            return true;
-
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            return false;
+    private static Connection ouvrirConnexionExport() throws SQLException {
+        Connection connexion = new Connexion().getInstance();
+        if (connexion == null) {
+            throw new SQLException("Connexion à la base MySQL impossible.");
         }
+
+        // La fermeture de cette connexion libère le verrou MySQL.
+        try (Statement requete = connexion.createStatement();
+                ResultSet resultat = requete.executeQuery(VERROU_EXPORT)) {
+            if (!resultat.next() || resultat.getInt(1) != 1) {
+                throw new SQLException("Le fichier des produits est en cours de mise à jour.");
+            }
+        } catch (SQLException e) {
+            try {
+                connexion.close();
+            } catch (SQLException fermeture) {
+                e.addSuppressed(fermeture);
+            }
+            throw e;
+        }
+        return connexion;
+    }
+
+    private static ArrayList<Produit> lireProduits(Connection connexion) throws SQLException {
+        ArrayList<Produit> produits = new ArrayList<>();
+        try (PreparedStatement requete = connexion.prepareStatement(SELECT_ALL_PRODUITS);
+                ResultSet resultat = requete.executeQuery()) {
+            while (resultat.next()) {
+                produits.add(lireProduit(resultat));
+            }
+        }
+        return produits;
+    }
+
+    private static Produit lireProduit(ResultSet resultat) throws SQLException {
+        return new Produit(
+                resultat.getInt("idproduit"),
+                resultat.getString("productName"),
+                resultat.getFloat("prix")
+        );
+    }
+
+    @FunctionalInterface
+    private interface Parametres {
+        void appliquer(PreparedStatement requete) throws SQLException;
     }
 }

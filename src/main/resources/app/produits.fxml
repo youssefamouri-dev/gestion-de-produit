@@ -12,19 +12,19 @@
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="app.ProduitController"
-            styleClass="racine">
+    xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="app.ProduitController"
+    styleClass="racine">
 
     <padding>
-        <Insets top="20" right="20" bottom="20" left="20"/>
+        <Insets top="20" right="20" bottom="20" left="20" />
     </padding>
 
     <!-- Titre -->
     <top>
         <Label text="Gestion des produits" styleClass="titre" BorderPane.alignment="CENTER_LEFT">
             <BorderPane.margin>
-                <Insets bottom="15"/>
+                <Insets bottom="15" />
             </BorderPane.margin>
         </Label>
     </top>
@@ -33,12 +33,12 @@
     <center>
         <TableView fx:id="tableProduits" BorderPane.alignment="CENTER">
             <columns>
-                <TableColumn fx:id="colId" text="ID" prefWidth="80"/>
-                <TableColumn fx:id="colDesc" text="Description" prefWidth="280"/>
-                <TableColumn fx:id="colPrix" text="Prix" prefWidth="120"/>
+                <TableColumn fx:id="colId" text="ID" prefWidth="80" />
+                <TableColumn fx:id="colProductName" text="Nom Produit" prefWidth="280" />
+                <TableColumn fx:id="colPrix" text="Prix" prefWidth="120" />
             </columns>
             <columnResizePolicy>
-                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
             </columnResizePolicy>
         </TableView>
     </center>
@@ -47,29 +47,35 @@
     <bottom>
         <VBox spacing="12">
             <padding>
-                <Insets top="15"/>
+                <Insets top="15" />
             </padding>
 
             <GridPane hgap="10" vgap="10">
-                <Label text="ID :" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                <TextField fx:id="champId" promptText="ex : 1" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="ID :" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                <TextField fx:id="champId" promptText="ex : 1" GridPane.rowIndex="0"
+                    GridPane.columnIndex="1" />
 
-                <Label text="Description :" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                <TextField fx:id="champDesc" promptText="ex : Clavier" prefWidth="300"
-                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Nom du produit :" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                <TextField fx:id="champProductName" promptText="ex : Clavier" prefWidth="300"
+                    GridPane.rowIndex="1" GridPane.columnIndex="1" />
 
-                <Label text="Prix :" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                <TextField fx:id="champPrix" promptText="ex : 80.5" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Prix :" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                <TextField fx:id="champPrix" promptText="ex : 80.5" GridPane.rowIndex="2"
+                    GridPane.columnIndex="1" />
             </GridPane>
 
             <HBox spacing="10">
-                <Button fx:id="btnAjouter" text="Ajouter" onAction="#onAjouter" styleClass="bouton-principal"/>
-                <Button fx:id="btnModifier" text="Modifier" onAction="#onModifier" styleClass="bouton-secondaire"/>
-                <Button fx:id="btnSupprimer" text="Supprimer" onAction="#onSupprimer" styleClass="bouton-danger"/>
-                <Button text="Vider le formulaire" onAction="#onVider" styleClass="bouton-secondaire"/>
+                <Button fx:id="btnAjouter" text="Ajouter" onAction="#onAjouter"
+                    styleClass="bouton-principal" />
+                <Button fx:id="btnModifier" text="Modifier" onAction="#onModifier"
+                    styleClass="bouton-secondaire" />
+                <Button fx:id="btnSupprimer" text="Supprimer" onAction="#onSupprimer"
+                    styleClass="bouton-danger" />
+                <Button text="Vider le formulaire" onAction="#onVider"
+                    styleClass="bouton-secondaire" />
             </HBox>
 
-            <Label fx:id="message" styleClass="message"/>
+            <Label fx:id="message" styleClass="message" />
         </VBox>
     </bottom>
 </BorderPane>

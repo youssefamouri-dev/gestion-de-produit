@@ -2,12 +2,12 @@ package app;
 
 public class Produit {
 	private int idproduit;
-	private String desc;
+	private String productName;
 	private float prix;
-	public Produit(int idproduit, String desc, float prix) {
+	public Produit(int idproduit, String productName, float prix) {
 		super();
 		this.idproduit = idproduit;
-		this.desc = desc;
+		this.productName = productName;
 		this.prix = prix;
 	}
 	public int getIdproduit() {
@@ -16,11 +16,11 @@ public class Produit {
 	public void setIdproduit(int idproduit) {
 		this.idproduit = idproduit;
 	}
-	public String getDesc() {
-		return desc;
+	public String getProductName() {
+		return productName;
 	}
-	public void setDesc(String desc) {
-		this.desc = desc;
+	public void setProductName(String productName) {
+		this.productName = productName;
 	}
 	public float getPrix() {
 		return prix;

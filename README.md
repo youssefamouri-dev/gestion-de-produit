@@ -62,12 +62,18 @@ USE Stock_conn;
 
 CREATE TABLE IF NOT EXISTS produit (
     idproduit INT PRIMARY KEY,
-    description VARCHAR(255) NOT NULL,
+    productName VARCHAR(255) NOT NULL,
     prix FLOAT NOT NULL
 );
 ```
 
 Type `exit` to leave the MySQL prompt.
+
+If you already have the old `description` column, run this one-time migration in MySQL or phpMyAdmin. It renames the column and preserves the existing values.
+
+```sql
+ALTER TABLE Stock_conn.produit RENAME COLUMN description TO productName;
+```
 
 ## 5. Run and verify the app
 
@@ -83,10 +89,13 @@ Type `exit` to leave the MySQL prompt.
 ./gradlew run
 ```
 
-In the **Gestion des produits** window, enter an unused integer ID, a description, and a price. Click **Ajouter** and check that the product appears in the table. Close and reopen the app to verify that the product was saved.
+In the **Gestion des produits** window, enter an unused integer ID, a product name, and a price. Click **Ajouter** and check that the product appears in the table. Close and reopen the app to verify that the product was saved.
+
+The app creates `produits.csv` in the project folder when it starts. Adding, editing, or deleting a product updates MySQL and refreshes the CSV. MySQL is the source of data, so opening the app again rebuilds the file from the database. Git ignores the generated CSV.
 
 ## Troubleshooting
 
 - **Connection refused or communications link failure** — Check that MySQL is running and that `docker ps` shows host port `3307` mapped to container port `3306`.
 - **Access denied for user `root`** — Verify that `.db-password` contains the password for the running server. If `BAHLOUL_DB_PASSWORD` is set, the app uses that value first.
 - **Unknown database or missing `produit` table** — Run the SQL from step 4 on the same server the app uses.
+- **Unable to write `produits.csv`** — Close the CSV in Excel, then retry the change in JavaFX. Reopen the CSV to see the updated rows.

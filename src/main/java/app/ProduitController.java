@@ -19,11 +19,11 @@ public class ProduitController {
     // ----- Éléments liés au FXML (fx:id) -----
     @FXML private TableView<Produit> tableProduits;
     @FXML private TableColumn<Produit, Integer> colId;
-    @FXML private TableColumn<Produit, String> colDesc;
+    @FXML private TableColumn<Produit, String> colProductName;
     @FXML private TableColumn<Produit, Float> colPrix;
 
     @FXML private TextField champId;
-    @FXML private TextField champDesc;
+    @FXML private TextField champProductName;
     @FXML private TextField champPrix;
 
     @FXML private Button btnAjouter;
@@ -38,9 +38,9 @@ public class ProduitController {
     /** Appelée automatiquement par JavaFX après le chargement du FXML. */
     @FXML
     private void initialize() {
-        // Chaque colonne lit un getter de Produit : getIdproduit(), getDesc(), getPrix()
+        // Chaque colonne lit un getter de Produit : getIdproduit(), getProductName(), getPrix()
         colId.setCellValueFactory(new PropertyValueFactory<>("idproduit"));
-        colDesc.setCellValueFactory(new PropertyValueFactory<>("desc"));
+        colProductName.setCellValueFactory(new PropertyValueFactory<>("productName"));
         colPrix.setCellValueFactory(new PropertyValueFactory<>("prix"));
 
         tableProduits.setItems(produits);
@@ -49,7 +49,7 @@ public class ProduitController {
         tableProduits.getSelectionModel().selectedItemProperty().addListener((obs, ancien, p) -> {
             if (p != null) {
                 champId.setText(String.valueOf(p.getIdproduit()));
-                champDesc.setText(p.getDesc());
+                champProductName.setText(p.getProductName());
                 champPrix.setText(String.valueOf(p.getPrix()));
             }
             majEtatBoutons();
@@ -59,6 +59,8 @@ public class ProduitController {
         rafraichir();
         if (!traitment.isConnected()) {
             erreur("Connexion à la base MySQL impossible (voir la console).");
+        } else if (!traitment.synchroniserFichier()) {
+            erreurEnregistrement("Impossible de synchroniser produits.csv (voir la console).");
         }
     }
 
@@ -67,21 +69,21 @@ public class ProduitController {
     @FXML
     private void onAjouter() {
         Integer id = lireId();
-        String desc = champDesc.getText().trim();
+        String productName = champProductName.getText().trim();
         Float prix = lirePrix();
-        if (id == null || prix == null || !descValide(desc)) {
+        if (id == null || prix == null || !productNameValide(productName)) {
             return;
         }
         if (traitment.getProduitById(id) != null) {
             erreur("Un produit avec l'ID " + id + " existe déjà.");
             return;
         }
-        if (traitment.createProduit(new Produit(id, desc, prix))) {
+        if (traitment.createProduit(new Produit(id, productName, prix))) {
             succes("Produit ajouté.");
             rafraichir();
             vider();
         } else {
-            erreur("Échec de l'ajout (voir la console).");
+            erreurEnregistrement("Échec de l'ajout (voir la console).");
         }
     }
 
@@ -92,19 +94,19 @@ public class ProduitController {
             erreur("Sélectionnez d'abord un produit dans le tableau.");
             return;
         }
-        String desc = champDesc.getText().trim();
+        String productName = champProductName.getText().trim();
         Float prix = lirePrix();
-        if (prix == null || !descValide(desc)) {
+        if (prix == null || !productNameValide(productName)) {
             return;
         }
         // L'ID ne change pas : on modifie le produit sélectionné
-        Produit modifie = new Produit(selection.getIdproduit(), desc, prix);
+        Produit modifie = new Produit(selection.getIdproduit(), productName, prix);
         if (traitment.updateProduit(modifie)) {
             succes("Produit modifié.");
             rafraichir();
             vider();
         } else {
-            erreur("Échec de la modification (voir la console).");
+            erreurEnregistrement("Échec de la modification (voir la console).");
         }
     }
 
@@ -116,7 +118,7 @@ public class ProduitController {
             return;
         }
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
-                "Supprimer « " + selection.getDesc() + " » ?",
+                "Supprimer « " + selection.getProductName() + " » ?",
                 ButtonType.YES, ButtonType.NO);
         confirmation.setHeaderText(null);
         confirmation.setTitle("Confirmation");
@@ -128,7 +130,7 @@ public class ProduitController {
                 rafraichir();
                 vider();
             } else {
-                erreur("Échec de la suppression (voir la console).");
+                erreurEnregistrement("Échec de la suppression (voir la console).");
             }
         }
     }
@@ -148,7 +150,7 @@ public class ProduitController {
     private void vider() {
         tableProduits.getSelectionModel().clearSelection();
         champId.clear();
-        champDesc.clear();
+        champProductName.clear();
         champPrix.clear();
         majEtatBoutons();
     }
@@ -195,9 +197,9 @@ public class ProduitController {
         }
     }
 
-    private boolean descValide(String desc) {
-        if (desc.isEmpty()) {
-            erreur("Veuillez saisir la description.");
+    private boolean productNameValide(String productName) {
+        if (productName.isEmpty()) {
+            erreur("Veuillez saisir le nom du produit.");
             return false;
         }
         return true;
@@ -209,6 +211,14 @@ public class ProduitController {
 
     private void erreur(String texte) {
         afficher(texte, "erreur");
+    }
+
+    private void erreurEnregistrement(String texte) {
+        if (traitment.aErreurFichier()) {
+            erreur("Impossible d'écrire dans produits.csv. Fermez-le dans Excel, puis réessayez.");
+        } else {
+            erreur(texte);
+        }
     }
 
     private void afficher(String texte, String styleClasse) {
