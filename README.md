@@ -1,4 +1,4 @@
-# Bahloul App
+# Gestion de produit
 
 Bahloul App is a JavaFX desktop app for managing products. You can add, edit, and delete products stored in MySQL. The interface is in French.
 
@@ -11,8 +11,8 @@ Bahloul App is a JavaFX desktop app for managing products. You can add, edit, an
 ## 2. Clone the project
 
 ```sh
-git clone https://github.com/youssefamouri-dev/bahloul-app.git
-cd bahloul-app
+git clone https://github.com/youssefamouri-dev/gestion-de-produit.git
+cd gestion-de-produit
 ```
 
 Run the remaining terminal commands from the project folder.
