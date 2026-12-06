@@ -1,6 +1,6 @@
 # Gestion de produit
 
-Bahloul App is a JavaFX desktop app for managing products. You can add, edit, and delete products stored in MySQL. The interface is in French.
+Gestion de produit is a JavaFX desktop app for adding, editing, and deleting products stored in MySQL. The interface is in French.
 
 ## 1. Install the prerequisites
 
@@ -27,7 +27,7 @@ The app connects to `127.0.0.1:3307` as `root`. If you already have MySQL listen
 $mysqlCredential = Get-Credential -UserName root -Message 'Enter a password for local MySQL'
 $env:MYSQL_ROOT_PASSWORD = $mysqlCredential.GetNetworkCredential().Password
 [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path '.db-password'), $env:MYSQL_ROOT_PASSWORD)
-docker run -d --name bahloul-mysql -p 127.0.0.1:3307:3306 -e MYSQL_ROOT_PASSWORD -e 'MYSQL_ROOT_HOST=%' -v bahloul-mysql-data:/var/lib/mysql mysql:8.4
+docker run -d --name gestion-de-produit-mysql -p 127.0.0.1:3307:3306 -e MYSQL_ROOT_PASSWORD -e 'MYSQL_ROOT_HOST=%' -v gestion-de-produit-mysql-data:/var/lib/mysql mysql:8.4
 Remove-Item Env:MYSQL_ROOT_PASSWORD
 ```
 
@@ -38,21 +38,21 @@ read -r -s -p 'Enter a password for local MySQL: ' MYSQL_ROOT_PASSWORD
 printf '\n'
 export MYSQL_ROOT_PASSWORD
 (umask 077; printf '%s\n' "$MYSQL_ROOT_PASSWORD" > .db-password)
-docker run -d --name bahloul-mysql -p 127.0.0.1:3307:3306 -e MYSQL_ROOT_PASSWORD -e 'MYSQL_ROOT_HOST=%' -v bahloul-mysql-data:/var/lib/mysql mysql:8.4
+docker run -d --name gestion-de-produit-mysql -p 127.0.0.1:3307:3306 -e MYSQL_ROOT_PASSWORD -e 'MYSQL_ROOT_HOST=%' -v gestion-de-produit-mysql-data:/var/lib/mysql mysql:8.4
 unset MYSQL_ROOT_PASSWORD
 ```
 
-The first startup can take a minute. If the login in the next step fails because MySQL is still starting, check `docker logs bahloul-mysql` and retry once the server is ready. On later runs, start the existing container with `docker start bahloul-mysql`. The Docker volume keeps your products when the container stops.
+The first startup can take a minute. If the login in the next step fails because MySQL is still starting, check `docker logs gestion-de-produit-mysql` and retry once the server is ready. On later runs, start the existing container with `docker start gestion-de-produit-mysql`. The Docker volume keeps your products when the container stops.
 
 ## 4. Create the database and table
 
 Open the MySQL prompt in the container and enter the password you chose:
 
 ```sh
-docker exec -it bahloul-mysql mysql -u root -p
+docker exec -it gestion-de-produit-mysql mysql -u root -p
 ```
 
-If you reused a MySQL container, replace `bahloul-mysql` with its name from `docker ps`. If you already use phpMyAdmin with the same server, you can run the following SQL in its **SQL** tab instead.
+If you reused a MySQL container, replace `gestion-de-produit-mysql` with its name from `docker ps`. If you already use phpMyAdmin with the same server, you can run the following SQL in its **SQL** tab instead.
 
 Paste this SQL:
 
