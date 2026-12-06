@@ -11,7 +11,8 @@ module app {
     requires javafx.controls;
     requires javafx.fxml;
     requires transitive javafx.graphics;
+    requires java.sql;
 
     exports app;
-    opens app to javafx.fxml;
+    opens app to javafx.fxml, javafx.base;
 }

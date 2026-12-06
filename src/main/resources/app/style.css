@@ -1,28 +1,61 @@
-/* JavaFX CSS: like web CSS, but properties start with -fx- */
-
-.root {
+.racine {
     -fx-background-color: #f4f6fb;
     -fx-font-size: 14px;
-    -fx-padding: 20;
 }
 
-.title {
-    -fx-font-size: 22px;
+.titre {
+    -fx-font-size: 24px;
     -fx-font-weight: bold;
-    -fx-text-fill: #2b4c7e;
+    -fx-text-fill: #1f3a93;
 }
 
-.button {
-    -fx-background-color: #2b4c7e;
+.bouton-principal {
+    -fx-background-color: #1f3a93;
     -fx-text-fill: white;
-    -fx-background-radius: 6;
     -fx-cursor: hand;
 }
 
-.button:hover {
-    -fx-background-color: #3d64a0;
+.bouton-principal:hover {
+    -fx-background-color: #2c4fc2;
 }
 
-.text-field {
-    -fx-pref-width: 220;
+.bouton-secondaire {
+    -fx-background-color: #e3e8f5;
+    -fx-text-fill: #1f3a93;
+    -fx-cursor: hand;
+}
+
+.bouton-secondaire:hover {
+    -fx-background-color: #d0d8ee;
+}
+
+.bouton-danger {
+    -fx-background-color: #c0392b;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+
+.bouton-danger:hover {
+    -fx-background-color: #e04b3a;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.message {
+    -fx-font-weight: bold;
+}
+
+.message.succes {
+    -fx-text-fill: #1e8449;
+}
+
+.message.erreur {
+    -fx-text-fill: #c0392b;
+}
+
+.text-field:focused {
+    -fx-border-color: #1f3a93;
+    -fx-border-radius: 3;
 }

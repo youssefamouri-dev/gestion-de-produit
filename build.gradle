@@ -23,6 +23,10 @@ javafx {
     modules = ['javafx.controls', 'javafx.fxml']
 }
 
+dependencies {
+    implementation 'com.mysql:mysql-connector-j:9.1.0'   // MySQL JDBC driver
+}
+
 application {
     mainModule = 'app'                                 // name written in module-info.java
     mainClass = 'app.MainApp'                          // package.ClassName of the class with main()
